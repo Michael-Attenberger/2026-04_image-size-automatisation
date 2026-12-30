@@ -8,3 +8,6 @@
 
 # Zuordnungslisten enthalten Aktenzeichen
 *_Zuordnung.md
+
+# Hilfsdatei, die der Mac automatisch anlegt
+.DS_Store
