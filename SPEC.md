@@ -38,6 +38,7 @@ Heute verkleinert ein PowerShell-Skript die Fotos. Künftig übernimmt das eine 
 | M16 | **Neuen Export-Ordner erstellen:** Gibt es den Export-Ordner noch nicht, legt der Nutzer ihn direkt auf der Seite an. |
 | M17 | **Log-Vorschau:** Die Seite zeigt den Namen und den Inhalt der Zuordnungsliste an. |
 | M18 | **Fotos abwählen:** Die Liste zeigt zu jedem Foto ein kleines Bild und ein Kästchen. Nur Fotos mit Häkchen werden bearbeitet. |
+| M19 | **Zielordner vorschlagen:** Beim Export-Ordner schlägt die Seite einen Namen vor: den Namen des Input-Ordners mit dem Zusatz `-verkleinert`. Aus `118_PANA` wird `118_PANA-verkleinert`. |
 
 ### SOLL
 
@@ -117,11 +118,12 @@ Input-Ordner: 118_PANA
 ### Regeln
 
 - **Zwei verschiedene Ordner:** Input-Ordner und Export-Ordner dürfen nicht derselbe sein. Sonst würden fertige Fotos beim nächsten Mal als Originale geladen.
-- **Neuer Ordner:** Als Name schlägt die Seite das Aktenzeichen vor, zum Beispiel `12-O-345-25_Fotos`. Der Nutzer kann ihn ändern. Ist noch kein Aktenzeichen eingetragen, tippt er den Namen selbst ein. Gibt es den Ordner schon, wird er benutzt, und die Seite weist darauf hin.
+- **Vorschlag für den Zielordner:** Der Name besteht aus dem Namen des Input-Ordners und dem Zusatz `-verkleinert`. Wählt der Nutzer einen anderen Input-Ordner, ändert sich der Vorschlag mit. Ein schon gewählter Export-Ordner bleibt dabei gewählt.
+- **Neuer Ordner:** Der Nutzer kann den vorgeschlagenen Namen ändern. Ist noch kein Input-Ordner gewählt, tippt er den Namen selbst ein. Gibt es den Ordner schon, wird er benutzt, und die Seite weist darauf hin.
 - **Auswahl:** Nach dem Laden sind alle Fotos ausgewählt. Abgewählte Fotos werden nicht gespeichert und bekommen keine Nummer. Die Nummern bleiben ohne Lücke. In der Zuordnungsliste stehen sie als „abgewählt“.
 - **Reihenfolge:** Zuerst gilt die Reihenfolge der Original-Dateinamen.
 - **Nummer:** Dreistellig ab 001. Gibt es im Export-Ordner schon Dateien zu diesem Aktenzeichen, zählt die Seite nach der höchsten Nummer weiter.
-- **Aktenzeichen im Datei- und Ordnernamen:** Leerzeichen und unerlaubte Zeichen (`/ \ : * ? " < > |`) werden zu einem Bindestrich. Aus `12 O 345/25` wird `12-O-345-25_Bild_001.jpg`.
+- **Aktenzeichen im Dateinamen:** Leerzeichen und unerlaubte Zeichen (`/ \ : * ? " < > |`) werden zu einem Bindestrich. Aus `12 O 345/25` wird `12-O-345-25_Bild_001.jpg`.
 - **Zu kleine Fotos:** Hat die lange Seite weniger als 1535 Bildpunkte, wird das Foto nicht bearbeitet. Die Seite meldet es.
 
 ### Datenschutz
@@ -151,7 +153,7 @@ Eine einzige Seite in deutscher Sprache, von oben nach unten:
 |  INPUT-ORDNER               |  EXPORT-ORDNER               |
 |  [Ordner wählen]            |  [Ordner wählen]             |
 |                             |  [Neuen Ordner erstellen]    |
-|  118_PANA, 48 Fotos         |  12-O-345-25_Fotos           |
+|  118_PANA, 48 Fotos         |  118_PANA-verkleinert        |
 +-----------------------------+------------------------------+
 |                     [Fotos bearbeiten]                     |
 +-----------------------------+------------------------------+
@@ -181,9 +183,10 @@ Eine einzige Seite in deutscher Sprache, von oben nach unten:
 
 Neuen Export-Ordner erstellen:
 
-1. Der Nutzer klickt auf „Neuen Ordner erstellen“ und bestätigt oder ändert den vorgeschlagenen Namen.
-2. Er wählt den Ort, an dem der neue Ordner liegen soll.
-3. Die Seite legt den Ordner an und übernimmt ihn sofort als Export-Ordner.
+1. Sobald der Input-Ordner gewählt ist, zeigt die Seite beim Export-Ordner den Vorschlag an, zum Beispiel „Vorschlag: 118_PANA-verkleinert“.
+2. Der Nutzer klickt auf „Neuen Ordner erstellen“. Der vorgeschlagene Name ist schon eingetragen, er bestätigt oder ändert ihn.
+3. Er wählt den Ort, an dem der neue Ordner liegen soll.
+4. Die Seite legt den Ordner an und übernimmt ihn sofort als Export-Ordner.
 
 Vorschau:
 
@@ -237,6 +240,7 @@ Weitere Vorgaben:
 
 - **Safari und Firefox** können nicht direkt in einen gewählten Ordner speichern und dort keinen Ordner anlegen. Die Seite zeigt dort einen Hinweis, Chrome oder Edge zu benutzen.
 - **Ordner:** Der Browser fragt nach der Erlaubnis zum Lesen und zum Speichern. Manche Systemordner sperrt er, deshalb empfiehlt die Hilfe eigene Unterordner. Nach dem Neuladen der Seite müssen beide Ordner neu gewählt werden.
+- **Ort des Zielordners:** Die Seite kann nur den Namen vorschlagen. Den Ort muss der Nutzer selbst wählen, weil der Browser keinen Zugriff auf den Ordner über dem Input-Ordner gibt.
 - **Pfad der Ordner:** Der Browser verrät der Seite nur den Namen eines Ordners, nicht den ganzen Pfad. Die Kamera kann Dateinamen nach längerer Zeit erneut vergeben. Deshalb stehen in der Zuordnungsliste auch der Name des Input-Ordners und der Aufnahmezeitpunkt.
 - **Schmale Spalten in Word:** Ist der Platz im Dokument schmaler als 13 cm, verkleinert Word das Foto.
 - **Bildqualität in Word:** Word kann Fotos beim Speichern und beim PDF-Export stärker komprimieren. Die Hilfe erklärt, wie man das ausschaltet.
@@ -272,5 +276,6 @@ Geprüft wird mit echten Fotos der LX15.
 | A23 | Seite neu laden, denselben Export-Ordner und dasselbe Aktenzeichen wählen | Das vorhandene Log wird angezeigt | M17 |
 | A24 | Bei 5 Fotos das zweite abwählen und die Verarbeitung starten | 4 fertige Dateien mit den Nummern 001 bis 004. Das abgewählte Foto fehlt im Export-Ordner und steht in der Zuordnungsliste als „abgewählt“ | M14, M18 |
 | A25 | Ein Foto mit Standort und ein Foto ohne Standort bearbeiten | Beim ersten stehen dieselben Geodaten in der fertigen Datei, beim zweiten keine | M8 |
+| A26 | Input-Ordner `118_PANA` wählen und „Neuen Ordner erstellen“ klicken, danach mit dem Input-Ordner `119_PANA` wiederholen | Vorgeschlagen wird `118_PANA-verkleinert`, danach `119_PANA-verkleinert`. Der Name lässt sich vor dem Erstellen ändern | M19 |
 
 Die Seite ist abgenommen, wenn alle Prüfungen außer A13 erfüllt sind. A13 gilt, sobald die SOLL-Funktionen gebaut sind.
