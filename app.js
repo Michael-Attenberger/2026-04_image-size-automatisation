@@ -72,6 +72,12 @@
       .replace(/^[\s.]+|[\s.]+$/g, '');
   }
 
+  /** Vorschlag für den Zielordner, zum Beispiel „118_PANA-verkleinert“. Leer ohne Input-Ordner. */
+  function zielordnerVorschlag() {
+    const name = stand.input ? saubererOrdnername(stand.input.name) : '';
+    return /[^-]/.test(name) ? `${name}-verkleinert` : ''; // ein Laufwerk wie „\“ hat keinen Namen
+  }
+
   const aktenzeichen = () => sauberesAktenzeichen(el('akz').value);
   const fotoName = (akz, nummer) => `${akz}_Bild_${String(nummer).padStart(3, '0')}.jpg`;
   const logName = (akz) => `${akz}_Zuordnung.md`;
@@ -642,6 +648,10 @@
       ? `${gewaehlt} von ${stand.fotos.length} ausgewählt`
       : 'Noch keine Fotos geladen';
 
+    const vorschlag = zielordnerVorschlag();
+    el('vorschlag-name').textContent = vorschlag;
+    el('export-vorschlag').hidden = !vorschlag || (stand.export !== null && stand.export.name === vorschlag);
+
     for (const id of ['akz', 'input-waehlen', 'export-waehlen', 'export-neu']) el(id).disabled = stand.laeuft;
     for (const foto of stand.fotos) {
       foto.zeile.draggable = !stand.laeuft;
@@ -1082,8 +1092,7 @@
   }
 
   function oeffneOrdnerFenster() {
-    const akz = aktenzeichen();
-    el('ordner-name').value = akz ? `${akz}_Fotos` : '';
+    el('ordner-name').value = zielordnerVorschlag();
     zeigeFehler('ordner-fehler', '');
     el('ordner-fenster').showModal();
     el('ordner-name').select();
