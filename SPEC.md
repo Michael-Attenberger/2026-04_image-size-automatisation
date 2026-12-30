@@ -39,6 +39,7 @@ Heute verkleinert ein PowerShell-Skript die Fotos. Künftig übernimmt das eine 
 | M17 | **Log-Vorschau:** Die Seite zeigt den Namen und den Inhalt der Zuordnungsliste an. |
 | M18 | **Fotos abwählen:** Die Liste zeigt zu jedem Foto ein kleines Bild und ein Kästchen. Nur Fotos mit Häkchen werden bearbeitet. |
 | M19 | **Zielordner vorschlagen:** Beim Export-Ordner schlägt die Seite einen Namen vor: den Namen des Input-Ordners mit dem Zusatz `-verkleinert`. Aus `118_PANA` wird `118_PANA-verkleinert`. |
+| M20 | **Verzeichnis vorschlagen:** Die Seite schlägt auch den Ort des Zielordners vor. Er liegt parallel zum Input-Ordner auf der gleichen Ebene. |
 
 ### SOLL
 
@@ -118,7 +119,16 @@ Input-Ordner: 118_PANA
 ### Regeln
 
 - **Zwei verschiedene Ordner:** Input-Ordner und Export-Ordner dürfen nicht derselbe sein. Sonst würden fertige Fotos beim nächsten Mal als Originale geladen.
-- **Vorschlag für den Zielordner:** Der Name besteht aus dem Namen des Input-Ordners und dem Zusatz `-verkleinert`. Wählt der Nutzer einen anderen Input-Ordner, ändert sich der Vorschlag mit. Ein schon gewählter Export-Ordner bleibt dabei gewählt.
+- **Vorschlag für den Zielordner:** Der Name besteht aus dem Namen des Input-Ordners und dem Zusatz `-verkleinert`. Wählt der Nutzer einen anderen Input-Ordner, ändert sich der Vorschlag mit. Ein schon gewählter Export-Ordner bleibt dabei gewählt. Ist der Input-Ordner ein ganzes Laufwerk, gibt es keinen Vorschlag, weil daneben kein Platz ist.
+- **Vorschlag für das Verzeichnis:** Der Zielordner liegt direkt neben dem Input-Ordner, zum Beispiel:
+
+  ```text
+  Gutachten-Test
+  ├── 118_PANA               (Input-Ordner)
+  └── 118_PANA-verkleinert   (Export-Ordner)
+  ```
+
+- **Anderer Ort:** Der Vorschlag ist nicht bindend. Wählt der Nutzer einen anderen Ort, fragt die Seite nach, bevor sie den Ordner dort anlegt. Wählt er den Input-Ordner selbst, legt die Seite nichts an und bittet ihn, eine Ebene höher zu gehen.
 - **Neuer Ordner:** Der Nutzer kann den vorgeschlagenen Namen ändern. Ist noch kein Input-Ordner gewählt, tippt er den Namen selbst ein. Gibt es den Ordner schon, wird er benutzt, und die Seite weist darauf hin.
 - **Auswahl:** Nach dem Laden sind alle Fotos ausgewählt. Abgewählte Fotos werden nicht gespeichert und bekommen keine Nummer. Die Nummern bleiben ohne Lücke. In der Zuordnungsliste stehen sie als „abgewählt“.
 - **Reihenfolge:** Zuerst gilt die Reihenfolge der Original-Dateinamen.
@@ -183,10 +193,11 @@ Eine einzige Seite in deutscher Sprache, von oben nach unten:
 
 Neuen Export-Ordner erstellen:
 
-1. Sobald der Input-Ordner gewählt ist, zeigt die Seite beim Export-Ordner den Vorschlag an, zum Beispiel „Vorschlag: 118_PANA-verkleinert“.
+1. Sobald der Input-Ordner gewählt ist, zeigt die Seite beim Export-Ordner den Vorschlag an, zum Beispiel „Vorschlag: 118_PANA-verkleinert, neben dem Ordner 118_PANA“.
 2. Der Nutzer klickt auf „Neuen Ordner erstellen“. Der vorgeschlagene Name ist schon eingetragen, er bestätigt oder ändert ihn.
-3. Er wählt den Ort, an dem der neue Ordner liegen soll.
-4. Die Seite legt den Ordner an und übernimmt ihn sofort als Export-Ordner.
+3. Die Ordnerauswahl öffnet sich beim Input-Ordner. Der Nutzer geht eine Ebene höher und bestätigt diesen Ort. Das Fenster davor erklärt diesen Schritt.
+4. Die Seite prüft, ob der gewählte Ort direkt über dem Input-Ordner liegt.
+5. Die Seite legt den Ordner an und übernimmt ihn sofort als Export-Ordner.
 
 Vorschau:
 
@@ -240,7 +251,8 @@ Weitere Vorgaben:
 
 - **Safari und Firefox** können nicht direkt in einen gewählten Ordner speichern und dort keinen Ordner anlegen. Die Seite zeigt dort einen Hinweis, Chrome oder Edge zu benutzen.
 - **Ordner:** Der Browser fragt nach der Erlaubnis zum Lesen und zum Speichern. Manche Systemordner sperrt er, deshalb empfiehlt die Hilfe eigene Unterordner. Nach dem Neuladen der Seite müssen beide Ordner neu gewählt werden.
-- **Ort des Zielordners:** Die Seite kann nur den Namen vorschlagen. Den Ort muss der Nutzer selbst wählen, weil der Browser keinen Zugriff auf den Ordner über dem Input-Ordner gibt.
+- **Ort des Zielordners:** Der Browser gibt keinen Zugriff auf den Ordner über dem Input-Ordner. Die Seite kann den Zielordner deshalb nicht allein anlegen, der Nutzer muss den Ort einmal bestätigen.
+- **Gesperrte Orte:** Liegt der Input-Ordner direkt auf dem Desktop oder direkt in „Dokumente“, kann der Browser diesen Ort sperren. Die Hilfe empfiehlt deshalb einen eigenen Ordner pro Gutachten, in dem der Input-Ordner liegt.
 - **Pfad der Ordner:** Der Browser verrät der Seite nur den Namen eines Ordners, nicht den ganzen Pfad. Die Kamera kann Dateinamen nach längerer Zeit erneut vergeben. Deshalb stehen in der Zuordnungsliste auch der Name des Input-Ordners und der Aufnahmezeitpunkt.
 - **Schmale Spalten in Word:** Ist der Platz im Dokument schmaler als 13 cm, verkleinert Word das Foto.
 - **Bildqualität in Word:** Word kann Fotos beim Speichern und beim PDF-Export stärker komprimieren. Die Hilfe erklärt, wie man das ausschaltet.
@@ -277,5 +289,7 @@ Geprüft wird mit echten Fotos der LX15.
 | A24 | Bei 5 Fotos das zweite abwählen und die Verarbeitung starten | 4 fertige Dateien mit den Nummern 001 bis 004. Das abgewählte Foto fehlt im Export-Ordner und steht in der Zuordnungsliste als „abgewählt“ | M14, M18 |
 | A25 | Ein Foto mit Standort und ein Foto ohne Standort bearbeiten | Beim ersten stehen dieselben Geodaten in der fertigen Datei, beim zweiten keine | M8 |
 | A26 | Input-Ordner `118_PANA` wählen und „Neuen Ordner erstellen“ klicken, danach mit dem Input-Ordner `119_PANA` wiederholen | Vorgeschlagen wird `118_PANA-verkleinert`, danach `119_PANA-verkleinert`. Der Name lässt sich vor dem Erstellen ändern | M19 |
+| A27 | Zielordner mit dem Vorschlag erstellen, unter Windows und auf dem Mac | Die Auswahl öffnet sich beim Input-Ordner. Danach liegt `118_PANA-verkleinert` direkt neben `118_PANA` | M20 |
+| A28 | Beim Erstellen einen anderen Ort wählen, danach den Input-Ordner selbst | Beim anderen Ort fragt die Seite nach. Beim Input-Ordner legt sie nichts an und erklärt, was zu tun ist | M20 |
 
 Die Seite ist abgenommen, wenn alle Prüfungen außer A13 erfüllt sind. A13 gilt, sobald die SOLL-Funktionen gebaut sind.

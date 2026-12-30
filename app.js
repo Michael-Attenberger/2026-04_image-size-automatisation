@@ -72,10 +72,13 @@
       .replace(/^[\s.]+|[\s.]+$/g, '');
   }
 
-  /** Vorschlag für den Zielordner, zum Beispiel „118_PANA-verkleinert“. Leer ohne Input-Ordner. */
+  /**
+   * Vorschlag für den Zielordner, zum Beispiel „118_PANA-verkleinert“.
+   * Leer ohne Input-Ordner und bei einem ganzen Laufwerk wie „E:\“, denn daneben gibt es keinen Platz.
+   */
   function zielordnerVorschlag() {
-    const name = stand.input ? saubererOrdnername(stand.input.name) : '';
-    return /[^-]/.test(name) ? `${name}-verkleinert` : ''; // ein Laufwerk wie „\“ hat keinen Namen
+    if (!stand.input || /^([a-z]:)?[\\/]?$/i.test(stand.input.name)) return '';
+    return `${saubererOrdnername(stand.input.name)}-verkleinert`;
   }
 
   const aktenzeichen = () => sauberesAktenzeichen(el('akz').value);
@@ -650,6 +653,7 @@
 
     const vorschlag = zielordnerVorschlag();
     el('vorschlag-name').textContent = vorschlag;
+    el('vorschlag-ort').textContent = vorschlag && stand.input.name;
     el('export-vorschlag').hidden = !vorschlag || (stand.export !== null && stand.export.name === vorschlag);
 
     for (const id of ['akz', 'input-waehlen', 'export-waehlen', 'export-neu']) el(id).disabled = stand.laeuft;
@@ -1092,10 +1096,33 @@
   }
 
   function oeffneOrdnerFenster() {
-    el('ordner-name').value = zielordnerVorschlag();
+    const vorschlag = zielordnerVorschlag();
+    el('ordner-name').value = vorschlag;
+    el('ordner-erklaerung').textContent = vorschlag
+      ? `Danach öffnet sich die Ordnerauswahl beim Input-Ordner „${stand.input.name}“. `
+        + `Gehe dort eine Ebene höher und bestätige. Der neue Ordner liegt dann direkt neben „${stand.input.name}“.`
+      : 'Danach wählst du den Ort. Der neue Ordner wird dort angelegt.';
     zeigeFehler('ordner-fehler', '');
     el('ordner-fenster').showModal();
     el('ordner-name').select();
+  }
+
+  /**
+   * Prüft, ob der Ort direkt über dem Input-Ordner liegt. Dann liegt der Zielordner daneben.
+   * Einen anderen Ort darf der Nutzer nach einer Rückfrage trotzdem nehmen.
+   */
+  async function ortPasst(ort) {
+    if (!zielordnerVorschlag()) return true;
+    const name = stand.input.name;
+    const weg = await ort.resolve(stand.input); // Weg vom Ort zum Input-Ordner, null wenn er woanders liegt
+    if (weg && weg.length === 1) return true;
+    if (weg && weg.length === 0) {
+      zeigeFehler('ordner-fehler', `Das ist der Input-Ordner „${name}“ selbst. `
+        + 'Bitte noch einmal auf den Knopf klicken und in der Ordnerauswahl eine Ebene höher gehen.');
+      return false;
+    }
+    return window.confirm(`Der Ort „${ort.name}“ liegt nicht direkt über dem Input-Ordner. `
+      + `Der neue Ordner liegt dann nicht neben „${name}“. Trotzdem hier anlegen?`);
   }
 
   async function erstelleOrdner() {
@@ -1107,8 +1134,10 @@
       return;
     }
     try {
-      const ort = await waehleOrdner({ id: 'export', mode: 'readwrite' });
-      if (!ort) return;
+      const optionen = { id: 'export', mode: 'readwrite' };
+      if (zielordnerVorschlag()) optionen.startIn = stand.input;
+      const ort = await waehleOrdner(optionen);
+      if (!ort || !await ortPasst(ort)) return;
       let ordner;
       let zusatz = ' (neu erstellt)';
       try {
