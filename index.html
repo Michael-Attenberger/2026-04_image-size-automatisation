@@ -52,7 +52,7 @@
         <button type="button" id="export-neu">Neuen Ordner erstellen</button>
       </div>
       <p id="export-stand" class="stand" role="status">Noch kein Ordner gewählt</p>
-      <p id="export-vorschlag" class="klein" hidden>Vorschlag: <span class="datei" id="vorschlag-name"></span></p>
+      <p id="export-vorschlag" class="klein" hidden>Vorschlag: <span class="datei" id="vorschlag-name"></span>, neben dem Ordner <span class="datei" id="vorschlag-ort"></span></p>
       <p id="export-fehler" class="fehlertext" role="alert" hidden></p>
     </section>
   </div>
@@ -120,8 +120,8 @@
       <h2 id="titel-hilfe">Hilfe</h2>
       <ol>
         <li><strong>Aktenzeichen eingeben.</strong> Daraus entstehen die Dateinamen.</li>
-        <li><strong>Input-Ordner wählen.</strong> Das ist der Ordner mit den Originalen der Kamera. Es zählen nur JPG-Dateien, Unterordner nicht.</li>
-        <li><strong>Export-Ordner wählen</strong> oder neu erstellen. Für einen neuen Ordner schlägt die Seite den Namen des Input-Ordners mit „-verkleinert“ vor. Nimm einen eigenen Unterordner. Ordner wie „Dokumente“ oder „Downloads“ selbst kann der Browser sperren.</li>
+        <li><strong>Input-Ordner wählen.</strong> Das ist der Ordner mit den Originalen der Kamera. Lege ihn in einen eigenen Ordner pro Gutachten, nicht direkt auf den Desktop oder in „Dokumente“. Es zählen nur JPG-Dateien, Unterordner nicht.</li>
+        <li><strong>Export-Ordner wählen</strong> oder neu erstellen. Für einen neuen Ordner schlägt die Seite den Namen des Input-Ordners mit „-verkleinert“ vor. Er soll direkt neben dem Input-Ordner liegen: Gehe in der Ordnerauswahl eine Ebene höher und bestätige diesen Ort. Den Desktop, „Dokumente“ oder „Downloads“ selbst kann der Browser sperren.</li>
         <li><strong>Fotos prüfen.</strong> Nimm das Häkchen weg, wenn ein Foto nicht ins Gutachten soll. Mit „Drehen“ stellst du ein Foto gerade. Am Griff <span aria-hidden="true">⠿</span> verschiebst du es.</li>
         <li><strong>„Fotos bearbeiten“ klicken.</strong> Fragt der Browser nach der Erlaubnis zum Speichern, stimme zu.</li>
       </ol>
@@ -156,7 +156,7 @@
     <h2 id="titel-ordner">Neuen Export-Ordner erstellen</h2>
     <label for="ordner-name">Name des neuen Ordners</label>
     <input id="ordner-name" type="text" maxlength="200" autocomplete="off" spellcheck="false" required>
-    <p class="klein">Danach wählst du den Ort. Der neue Ordner wird dort angelegt.</p>
+    <p id="ordner-erklaerung" class="klein"></p>
     <p id="ordner-fehler" class="fehlertext" role="alert" hidden></p>
     <div class="knoepfe rechts">
       <button type="button" id="ordner-abbrechen">Abbrechen</button>
