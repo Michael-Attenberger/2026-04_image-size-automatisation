@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sperrt jede Verbindung ins Internet. Die Fotos bleiben auf dem Computer. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Gutachten-Fotos auf 13 cm</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="kopf">
+  <h1>Gutachten-Fotos auf 13 cm</h1>
+  <p>Querformat 13 cm breit, Hochformat 13 cm hoch, 300 dpi. Die Fotos bleiben auf diesem Computer.</p>
+</header>
+
+<main>
+  <div id="browser-hinweis" class="hinweis fehler" role="alert" hidden>
+    <strong>Dieser Browser kann nicht in Ordner speichern.</strong>
+    Bitte öffne die Seite in Chrome oder Edge: Klicke mit der rechten Maustaste auf die Datei
+    <em>index.html</em>, wähle „Öffnen mit“ und dann „Google Chrome“ oder „Microsoft Edge“.
+  </div>
+
+  <!-- 1. Aktenzeichen -->
+  <section class="feld aktenzeichen" aria-labelledby="titel-akz">
+    <h2 id="titel-akz"><label for="akz">Aktenzeichen</label></h2>
+    <input id="akz" type="text" maxlength="60" autocomplete="off" spellcheck="false"
+           placeholder="zum Beispiel 12 O 345/25" aria-describedby="akz-beispiel">
+    <p id="akz-beispiel" class="klein">So heißen die fertigen Fotos: <span class="datei" id="akz-name">–</span></p>
+  </section>
+
+  <!-- 2. Ordner -->
+  <div class="zwei">
+    <section class="feld" aria-labelledby="titel-input">
+      <h2 id="titel-input">Input-Ordner</h2>
+      <p class="klein">Hier liegen die Originale.</p>
+      <div class="knoepfe">
+        <button type="button" id="input-waehlen">Ordner wählen</button>
+      </div>
+      <p id="input-stand" class="stand" role="status">Noch kein Ordner gewählt</p>
+      <p id="input-fehler" class="fehlertext" role="alert" hidden></p>
+    </section>
+    <section class="feld" aria-labelledby="titel-export">
+      <h2 id="titel-export">Export-Ordner</h2>
+      <p class="klein">Hierhin kommen die fertigen Fotos und das Log.</p>
+      <div class="knoepfe">
+        <button type="button" id="export-waehlen">Ordner wählen</button>
+        <button type="button" id="export-neu">Neuen Ordner erstellen</button>
+      </div>
+      <p id="export-stand" class="stand" role="status">Noch kein Ordner gewählt</p>
+      <p id="export-fehler" class="fehlertext" role="alert" hidden></p>
+    </section>
+  </div>
+
+  <!-- 3. Start -->
+  <div class="start">
+    <button type="button" id="start" class="haupt" disabled aria-describedby="start-hinweis">Fotos bearbeiten</button>
+    <p id="start-hinweis" class="klein" role="status"></p>
+  </div>
+  <div id="meldung" class="hinweis" role="alert" hidden></div>
+
+  <!-- 4. Vorschau -->
+  <div class="zwei vorschau">
+    <figure class="feld">
+      <h2>Original</h2>
+      <div class="bildfeld">
+        <canvas id="bild-original" hidden></canvas>
+        <p id="leer-original">Noch kein Foto geladen</p>
+      </div>
+      <figcaption>
+        <span class="datei" id="name-original">&nbsp;</span>
+        <span id="mass-original">&nbsp;</span>
+      </figcaption>
+    </figure>
+    <figure class="feld">
+      <h2>Fertiges Foto</h2>
+      <div class="bildfeld">
+        <img id="bild-fertig" alt="Fertiges Foto" hidden>
+        <p id="leer-fertig">Noch nicht bearbeitet</p>
+      </div>
+      <figcaption>
+        <span class="datei" id="name-fertig">&nbsp;</span>
+        <span id="mass-fertig">&nbsp;</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- 5. Fortschritt -->
+  <section class="feld fortschritt" aria-labelledby="titel-fortschritt">
+    <h2 id="titel-fortschritt">Fortschritt</h2>
+    <div class="balkenzeile">
+      <div id="balken" class="balken" role="progressbar" aria-labelledby="titel-fortschritt"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="balken-fuellung"></div></div>
+      <span id="anzahl" class="zahl">0 von 0</span>
+    </div>
+    <dl class="zeiten">
+      <div><dt>Bearbeitungszeit</dt><dd id="zeit-bisher" class="zahl">00:00</dd></div>
+      <div><dt>Geschätzte Gesamtdauer</dt><dd id="zeit-gesamt" class="zahl">–</dd></div>
+    </dl>
+  </section>
+
+  <!-- 6. Liste der Fotos -->
+  <section class="feld" aria-labelledby="titel-fotos">
+    <div class="listenkopf">
+      <h2 id="titel-fotos">Fotos</h2>
+      <p id="auswahl" class="klein" role="status">Noch keine Fotos geladen</p>
+    </div>
+    <ol id="liste" class="liste" aria-labelledby="titel-fotos" hidden></ol>
+    <div id="ergebnis" class="ergebnis" role="status" hidden></div>
+  </section>
+
+  <!-- 7. Hilfe und Log -->
+  <div class="unten">
+    <section class="feld hilfe" aria-labelledby="titel-hilfe">
+      <h2 id="titel-hilfe">Hilfe</h2>
+      <ol>
+        <li><strong>Aktenzeichen eingeben.</strong> Daraus entstehen die Dateinamen.</li>
+        <li><strong>Input-Ordner wählen.</strong> Das ist der Ordner mit den Originalen der Kamera. Es zählen nur JPG-Dateien, Unterordner nicht.</li>
+        <li><strong>Export-Ordner wählen</strong> oder neu erstellen. Nimm einen eigenen Unterordner. Ordner wie „Dokumente“ oder „Downloads“ selbst kann der Browser sperren.</li>
+        <li><strong>Fotos prüfen.</strong> Nimm das Häkchen weg, wenn ein Foto nicht ins Gutachten soll. Mit „Drehen“ stellst du ein Foto gerade. Am Griff <span aria-hidden="true">⠿</span> verschiebst du es.</li>
+        <li><strong>„Fotos bearbeiten“ klicken.</strong> Fragt der Browser nach der Erlaubnis zum Speichern, stimme zu.</li>
+      </ol>
+      <h3>In Word einfügen</h3>
+      <ol>
+        <li>Klicke im Gutachten auf <em>Einfügen &gt; Bilder</em> und wähle die fertigen Fotos aus dem Export-Ordner.</li>
+        <li>Die Fotos sind ohne Nacharbeit 13 cm breit, im Hochformat 13 cm hoch. Ist der Platz im Dokument schmaler, verkleinert Word das Foto.</li>
+      </ol>
+      <h3>Volle Bildqualität in Word</h3>
+      <ul>
+        <li><strong>Windows:</strong> <em>Datei &gt; Optionen &gt; Erweitert</em>, Bereich „Bildgröße und -qualität“, Häkchen bei „Bilder nicht in Datei komprimieren“.</li>
+        <li><strong>Mac:</strong> <em>Word &gt; Einstellungen &gt; Bearbeiten</em>, Bereich „Bildgröße und -qualität“, Häkchen bei „Bilder in Datei nicht komprimieren“.</li>
+        <li><strong>PDF:</strong> Wähle beim Speichern nicht „Minimale Größe“.</li>
+      </ul>
+      <h3>Standort in den Fotos</h3>
+      <p>Die fertigen Fotos enthalten alle Kameradaten des Originals. Steht dort ein Standort, kann ihn jeder auslesen, der die JPG-Datei bekommt.</p>
+    </section>
+
+    <section class="feld log" aria-labelledby="titel-log">
+      <h2 id="titel-log">Log</h2>
+      <p id="log-name" class="datei">Zuordnung der alten und neuen Dateinamen</p>
+      <div id="log-inhalt" class="log-inhalt" tabindex="0" aria-labelledby="titel-log">
+        <p class="leer">Noch kein Log vorhanden</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Fenster: neuen Export-Ordner erstellen -->
+<dialog id="ordner-fenster" aria-labelledby="titel-ordner">
+  <form method="dialog" id="ordner-form">
+    <h2 id="titel-ordner">Neuen Export-Ordner erstellen</h2>
+    <label for="ordner-name">Name des neuen Ordners</label>
+    <input id="ordner-name" type="text" maxlength="80" autocomplete="off" spellcheck="false" required>
+    <p class="klein">Danach wählst du den Ort. Der neue Ordner wird dort angelegt.</p>
+    <p id="ordner-fehler" class="fehlertext" role="alert" hidden></p>
+    <div class="knoepfe rechts">
+      <button type="button" id="ordner-abbrechen">Abbrechen</button>
+      <button type="submit" class="haupt">Ort wählen und erstellen</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>
